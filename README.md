@@ -1,49 +1,54 @@
 # CRM Outreach Follow-up Tracker
 
-A small local-first contact and follow-up tracker built with Python's standard library and SQLite.
+A local-first GTM operations utility for maintaining clean contact records, monitoring next steps, and recording where inbound requests should be routed.
+
+## GTM operations use cases
+
+- Keep contact records and lifecycle statuses organised.
+- Maintain next-step dates and surface follow-ups due.
+- Record basic inbound call/request details and the team responsible for handling them.
+- Export contact records to CSV for review or CRM migration.
+- Demonstrate workflow-routing logic through the included n8n template.
 
 ## Features
-- Add and list contact records with consistent fields.
-- Track contact status and next follow-up date.
-- List follow-ups due on a selected date.
-- Update status and follow-up date.
-- Log incoming calls with category, summary, and routing destination.
-- Export contact records to CSV.
 
-The application does **not** send email, make calls, scrape prospects, or connect to external services. The SQLite database stays on the local machine.
+- SQLite contact database with email validation and duplicate-email protection.
+- Contact status tracking: new, researched, ready, contacted, follow_up, paused, closed.
+- Follow-up queue filtered by due date.
+- Update contact status and next-follow-up dates.
+- Inbound call log with caller, category, summary and assigned destination.
+- CSV export.
+- Importable n8n workflow for category-based inbound request routing.
 
-## Requirements
-- Python 3.10+
-- Standard library only; no third-party packages
+## Tools and technologies
+
+Python, SQLite / SQL, CSV, JSON, n8n workflow template, Git/GitHub.
 
 ## Quick start
+
 ```bash
 python tracker.py init
-python tracker.py add --name "Avery Morgan" --company "Northstar Studio" --email "avery@example.test" --phone "+1-202-555-0101" --category "Operations"
+python tracker.py add --name "Avery Morgan" --company "Northstar Studio" --email "avery@example.test" --category "Operations" --next-follow-up 2026-12-12
 python tracker.py list
-python tracker.py due --on 2026-12-10
-python tracker.py update 1 --status follow_up --next-follow-up 2026-12-15
-python tracker.py log-call --caller "Jordan Lee" --category "Billing" --summary "Asked for billing support" --routed-to "Billing Team"
+python tracker.py due --on 2026-12-12
+python tracker.py log-call --caller "Jordan Lee" --category "Billing" --summary "Invoice question" --routed-to "Finance Team"
 python tracker.py export contacts.csv
 ```
 
-The default database is `crm_tracker.db` in the current directory. Pass `--db path/to/file.db` before a command to select another location.
+The default database is `crm_tracker.db` in the working directory.
 
-## Contact statuses
-`new`, `researched`, `ready`, `contacted`, `follow_up`, `paused`, `closed`.
+## n8n routing workflow
 
-## Data-quality safeguards
-- Contact name and company are required.
-- Email is lowercased and checked for basic syntax.
-- Phone numbers are normalized and checked for 7–15 digits.
-- At least one contact method is required.
-- Dates use ISO format (`YYYY-MM-DD`).
-- Duplicate non-empty email addresses are rejected.
-- SQL values are passed as parameters.
+Import `workflows/inbound-request-routing.json` into n8n. It accepts a webhook payload, validates required fields, maps the request category to a responsible internal team, and returns a routing decision. The workflow is inactive by default. Connect it to an authorised CRM or ticketing system only after testing with synthetic records.
+
+Routing rules are documented in `config/routing_rules.json`. The Python CLI call log accepts a destination; the n8n workflow demonstrates category-to-team routing.
+
+## Data safety
+
+Sample records use fictional names and `.test` email domains. This is an operations demo, not a production CRM. It does not send messages, place or transfer calls, or transmit contact records to external services.
 
 ## Tests
+
 ```bash
 python -m unittest discover -s tests -v
 ```
-
-Independent portfolio project demonstrating structured data entry, record maintenance, follow-up tracking, basic call-routing logs, CSV export, and local data storage. Synthetic sample data only; this is a learning/demo tool, not a production CRM.
