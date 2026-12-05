@@ -1,0 +1,3 @@
+full_name,company,email,phone,category,source,status,next_follow_up,notes
+Avery Morgan,Northstar Studio,avery@example.test,+12025550101,Operations,Sample Import,new,2026-12-10,Demo record only
+Jordan Lee,Blue Oak Systems,jordan@example.test,+12025550102,Technology,Sample Import,follow_up,2026-12-08,Demo record only
